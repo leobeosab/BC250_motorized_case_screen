@@ -1,0 +1,66 @@
+menu "BC250 stepper motor controller"
+
+    config BC250_IN1_GPIO
+        int "ULN2003 IN1 GPIO"
+        default 19 if IDF_TARGET_ESP32
+        default 4
+        range 0 48
+        help
+            GPIO connected to ULN2003 IN1 (step sequence bit 3).
+            On ESP32-S3 avoid GPIO19/GPIO20, which are used by the native
+            USB port (USB CDC / USB Serial/JTAG); the default for S3 is 4.
+
+    config BC250_IN2_GPIO
+        int "ULN2003 IN2 GPIO"
+        default 18
+        range 0 48
+        help
+            GPIO connected to ULN2003 IN2 (step sequence bit 2).
+
+    config BC250_IN3_GPIO
+        int "ULN2003 IN3 GPIO"
+        default 5
+        range 0 48
+        help
+            GPIO connected to ULN2003 IN3 (step sequence bit 1).
+
+    config BC250_IN4_GPIO
+        int "ULN2003 IN4 GPIO"
+        default 17
+        range 0 48
+        help
+            GPIO connected to ULN2003 IN4 (step sequence bit 0).
+
+    config BC250_STEPS_PER_REV
+        int "Half-steps per revolution"
+        default 4076
+        range 1 100000
+        help
+            Number of half-steps for one output shaft revolution.
+            4096 is the nominal value for the 28BYJ-48 (1:64 gearbox);
+            4076 is closer to the real ~1:63.68 gear ratio.
+
+    config BC250_DEFAULT_RPM
+        int "Default speed (rpm)"
+        default 10
+        range 1 100
+        help
+            Initial motor speed. Clamped to BC250_MAX_RPM at startup.
+
+    config BC250_MAX_RPM
+        int "Maximum speed (rpm)"
+        default 15
+        range 1 100
+        help
+            Upper limit for the "rpm" command. A 28BYJ-48 typically
+            starts skipping steps above ~15 rpm.
+
+    config BC250_HOLD_CURRENT
+        bool "Keep coils energised when stopped"
+        default n
+        help
+            When disabled, all coils are switched off after arriving at
+            the target so the motor stays cool. Enable this for vertical
+            loads that could back-drive the shaft while stopped.
+
+endmenu
